@@ -9,7 +9,7 @@
 #   find . -type f ! -name Manifest | sort | xargs sha256sum | sha256sum | cut -c1-16
 dev-perl/Mail-SPF 653dfc9523f130e5
 mail-mta/exim 16fb8f059c7f12b4
-sys-apps/busybox f7d9e34ca35df97e
+sys-apps/busybox 26855b9cdb167bb0
 dev-util/diffr -
 sys-cluster/csync2 -
 www-apps/gitea-runner-bin -
