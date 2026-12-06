@@ -56,8 +56,10 @@ For each row in AGENTS.md's "Per-package upstream feed" table:
      web fetch gets blocked (e.g. HTTP 402), fall back to `curl` from
      wherever this skill is running, or from the Gentoo host if that's
      the only place with working outbound access.
-2. Compare with the highest ebuild in the overlay:
-   `ls <category>/<package>/*.ebuild`. `${PV}` excludes any `-rN`.
+2. Compare with the highest non-live ebuild in the overlay:
+   `ls <category>/<package>/*.ebuild` (ignoring `9999`), or with the
+   highest stock version if the package directory has been removed.
+   `${PV}` excludes any `-rN`.
 3. Equal or older upstream -> up to date, note it, next package. Don't
    build or test-apply patches for a package with no new upstream
    version; only step 5a (stock fingerprint changed) can justify work
@@ -78,7 +80,7 @@ needs to live in this overlay" check:
 - **Identical to stock** (only the version string differs, no added
   patches, no USE/dep/logic changes) **and** stock has an equal-or-newer
   version -> `git rm -r <category>/<package>`, drop its README "Atoms"
-  line, delete the now-empty dir, commit. Keep its row in the AGENTS.md
+  line and its `stock-state.txt` line, delete the now-empty dir, commit. Keep its row in the AGENTS.md
   table. Done with this package.
 - **Carries real customization** -> keep it; bump as below (rebase the
   customization onto the new version, don't drop it).
@@ -136,16 +138,18 @@ fingerprint of stock's package directory with the one in
 `stock-state.txt` (AGENTS.md, "Pulling fixes from ::gentoo", step 0). If
 equal, skip the package entirely: no diffs, no patch-apply or build
 tests. If it differs (or the package isn't recorded), run the check:
-diff our ebuild and `files/`
-against stock's, keep our customization, port stock's fixes, bump `-rN`,
-build-test, and commit as `<category>/<package>: sync fixes from
+diff our non-live ebuild and `files/` against stock's. If stock caught
+up and our ebuild has no real customization, drop the package per step 3
+instead. Otherwise keep our customization, port stock's fixes, bump
+`-rN`, build-test, and commit as `<category>/<package>: sync fixes from
 ::gentoo`, then update the package's fingerprint in `stock-state.txt`.
 
 ## 6. README + repo hygiene (also worth a spot check every run)
 
 - README.md "Atoms" list must match the package dirs that actually
   exist — add a line for a new package, remove one for a dropped
-  package. A plain version bump needs no README change.
+  package. A plain version bump that doesn't change any customization
+  bullets needs no README change.
 - Each remaining "Atoms" line should still accurately describe *why*
   that package is customized (newer version than stock, an extra patch,
   an extra USE flag, ...) per AGENTS.md's "Keeping README's 'Atoms'

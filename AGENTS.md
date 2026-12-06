@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for Claude (or any agent) doing routine maintenance on this
+Instructions for agents doing routine maintenance on this
 overlay.
 
 ## Version-bump maintenance
@@ -36,7 +36,7 @@ re-applied on top, rather than copying our older ebuild forward.
 
 A package stays in this table even when its directory has been removed
 from the overlay (e.g. because stock caught up): keep checking its feed,
-and when upstream is ahead of what's in the overlay again, add an ebuild
+and when upstream is ahead of what `::gentoo` carries again, add an ebuild
 for the new version without asking — based on stock's ebuild when stock
 carries the package.
 
@@ -60,14 +60,19 @@ patch-apply tests, no stock diffs. Report it as up to date.
 1. Fetch the feed/listing above and find the highest non-prerelease
    version (skip `-rc`, `beta`, `alpha` tags unless the package's row in
    the table above says it deliberately tracks them).
-2. Compare it against the highest version already in the overlay
-   (`ls <category>/<package>/*.ebuild`).
+2. Compare it against the highest non-live version already in the
+   overlay (`ls <category>/<package>/*.ebuild`, ignoring `9999`), or
+   against the highest version in `::gentoo` if the package directory
+   has been removed from the overlay.
 3. No newer version -> skip, nothing to do.
 4. Newer version found:
    - `cp <old-highest>.ebuild <category>/<package>/<package>-<newver>[-r1].ebuild`
-     (`-r1` per the rules in "Ebuild revision suffix (-rN)" below). Keep
-     the old ebuild(s) in place at this point; pruning happens afterwards,
-     per "Retention: newest major keeps two, older majors keep one" below.
+     (`-r1` per the rules in "Ebuild revision suffix (-rN)" below) — or,
+     for `::gentoo`-tracked packages, removed packages being re-added,
+     or rows whose notes say to base on stock, start from stock's ebuild
+     and re-apply our customization instead. Keep the old ebuild(s) in
+     place at this point; pruning happens afterwards, per "Retention:
+     newest major keeps two, older majors keep one" below.
    - Edit only what the version bump actually requires (SRC_URI, `S=`,
      pinned crate/dependency versions, etc). Don't restructure anything
      that isn't broken.
@@ -96,7 +101,8 @@ patch-apply tests, no stock diffs. Report it as up to date.
    the fact, as opposed to fixing it before the first commit), see
    "Ebuild revision suffix (-rN)" below.
 7. Once it builds cleanly, prune per the retention rule below, then
-   `git add` the new ebuild + Manifest and commit.
+   `git add` the new ebuild + Manifest (along with any updated `files/`,
+   `stock-state.txt`, or `README.md`) and commit.
 
 ### Ebuild header
 
@@ -111,7 +117,9 @@ file already has (stock's, or ours).
 Keep at most the two highest ebuilds in the newest major-version line of
 a package (major = the first component of the version: `3.x` and `4.x`
 are separate lines), and only the single highest ebuild in each older
-major line once a newer major exists. Example: with `3.5.0`, `4.0.0` and
+major line once a newer major exists. Live `9999` ebuilds are kept
+separately and do not count as a major-version line (so a `9999` ebuild
+never causes a release line to be pruned). Example: with `3.5.0`, `4.0.0` and
 `4.0.1` present, keep `3.5.0`, `4.0.0` and `4.0.1`; a later `4.1.0`
 would drop `4.0.0`. After a bump, delete the ones beyond that limit,
 regenerate the Manifest so the removed versions' `DIST` entries are gone,
@@ -179,8 +187,11 @@ longer needs to live in this overlay").
    added; add a line for every new package with its fingerprint or `-`. Also check when you touch the package for another reason
    (a bump, a patch change).
 
-1. Diff our highest ebuild and its `files/` against stock's ebuild for
-   the same version (or the nearest one) and stock's `files/`.
+1. Diff our highest non-live ebuild and its `files/` against stock's
+   ebuild for the same version (or the nearest one) and stock's `files/`.
+   First check "When a package no longer needs to live in this overlay"
+   below: if stock now carries an equal or newer version and our ebuild
+   has no real customization, drop the package instead of porting fixes.
 2. Sort every difference into two groups. One is this overlay's own
    customization (see the package's README "Atoms" line): keep it. The
    other is work stock has done that we don't have yet: bug fixes, new
@@ -193,7 +204,7 @@ longer needs to live in this overlay").
    cosmetic churn (comment wording, copyright year) needn't be ported on
    its own.
 4. Porting into an already-published ebuild is a revision bump per the
-   `-rN` rules below. Build-test as in the bump procedure, then commit as
+   `-rN` rules above. Build-test as in the bump procedure, then commit as
    `<category>/<package>: sync fixes from ::gentoo`, listing the ported
    bug numbers in the body.
 
@@ -218,7 +229,8 @@ check whether the overlay ebuild is still pulling its weight:
    version is equal to or newer than this overlay's, remove the whole
    package directory (`git rm -r <category>/<package>`). It's pure
    duplication at that point. Also remove its line from README.md's
-   "Atoms" section, and delete any now-empty directory left behind. Keep
+   "Atoms" section and from `stock-state.txt`, and delete any now-empty
+   directory left behind. Keep
    its row in the feed table, so a later upstream release brings it back.
 4. If the overlay ebuild carries real customization (extra patches,
    different USE flags, changed dependencies, altered `src_*` logic),
@@ -262,8 +274,9 @@ A prune-only commit (retention trim with no new version) uses
 `<category>/<package>: prune old versions`.
 
 Each commit message ends with a `Co-Authored-By` trailer naming the AI
-model and version that made the change, with its email if it has one:
-`Co-Authored-By: {AI model and version} <{email if existing}>` — for
+model and version that made the change, with `<email>` if it has one
+(omit `<...>` if there is no email):
+`Co-Authored-By: {AI model and version} <{email}>` — for
 example `Co-Authored-By: DeepSeek Flash <noreply@deepseek.com>`.
 
 This is a personal single-maintainer overlay — commit straight to
@@ -273,11 +286,12 @@ This is a personal single-maintainer overlay — commit straight to
 
 - Keep README.md's "Atoms" section in sync with what's actually in the
   overlay: add a line when a package is added, remove its line when a
-  package is removed. A version bump alone doesn't need a README
-  change.
+  package is removed. A version bump that doesn't change any of the
+  customization bullets doesn't need a README change (still verify per
+  "Keeping README's 'Atoms' descriptions accurate" above).
 - Only remove older ebuild versions as the retention rule above
   prescribes (beyond the two latest in the newest major line and the one
-latest in each older major line); never more.
+  latest in each older major line); never more.
 - Don't change `KEYWORDS` on the new ebuild beyond what the old one had
   unless the bump is deliberately also a stabilization — that's a
   separate decision, not a routine version bump.
