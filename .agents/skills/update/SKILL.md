@@ -100,10 +100,13 @@ needs to live in this overlay" check:
 3. `cd <cat>/<pkg> && ebuild <pkg>-<newver>[-r1].ebuild manifest` (wherever
    Portage is available, per step 1).
 4. Build test the same way:
-   `ebuild <pkg>-<newver>[-r1].ebuild clean install` (unpack + `src_install`
-   into the image dir; never merges into the live system). A plain
-   `clean compile` if install is slow and there's nothing install-side
-   to check.
+   `PORTAGE_INST_UID=$(id -u) PORTAGE_INST_GID=$(id -g) ebuild
+   <pkg>-<newver>[-r1].ebuild clean install` (unpack + `src_install`
+   into the image dir; never merges into the live system). Setting the
+   ids keeps `dobin`/`dosbin` from failing on their root:root chown when
+   the build runs unprivileged, so the whole pass needs no extra
+   privileges. A plain `clean compile` if install is slow and there's
+   nothing install-side to check.
 5. Build fails on something simple and clearly version-related (renamed
    Makefile var, upstreamed patch that no longer applies, moved config
    option) -> fix it in the new ebuild before its first commit; that
@@ -161,7 +164,7 @@ build-test, and commit as `<category>/<package>: sync fixes from
 
 - One commit per package action (bump / drop / rename / prune / sync), following the
   AGENTS.md commit convention, each ending with the `Co-Authored-By`
-  trailer the harness specifies for this session.
+  trailer defined there.
 - Push: `git push origin master`. If it fails on credentials, that's a
   local git/ssh/token setup issue on whatever machine this is running
   on — fix the local git remote/credential config for that machine,

@@ -76,12 +76,15 @@ patch-apply tests, no stock diffs. Report it as up to date.
 5. Test the build with Portage (`ebuild <new>.ebuild clean compile` to
    build through `src_compile` without touching the live system, or
    `ebuild <new>.ebuild clean install` to also run `src_install` into
-   the image dir — still not merged into the live system). This needs
-   `ebuild`/`emerge`, i.e. an actual Gentoo environment with this repo
-   registered as a Portage repo. If the environment this is running in
-   has that (`command -v ebuild`), just run it here; otherwise run it
-   over ssh on a Gentoo host that does, against that host's checkout of
-   this same repo.
+   the image dir — still not merged into the live system). Run it from
+   the checkout you're editing: Portage appends that checkout to
+   `PORTDIR_OVERLAY` by itself, so no repo registration is needed.
+   `dobin`/`dosbin` chown binaries to
+   `PORTAGE_INST_UID:PORTAGE_INST_GID` (0:0 by default), which a
+   non-root user can't do, so for the install test set them to the
+   current user's ids:
+   `PORTAGE_INST_UID=$(id -u) PORTAGE_INST_GID=$(id -g) ebuild
+   <new>.ebuild clean install`. The whole pass then runs unprivileged.
 6. If the build fails on something simple and clearly version-related
    (a renamed Makefile variable, a patch that's now upstreamed and no
    longer applies, a moved config option, etc.), fix it directly in the
@@ -257,6 +260,11 @@ One commit per package bump:
 
 A prune-only commit (retention trim with no new version) uses
 `<category>/<package>: prune old versions`.
+
+Each commit message ends with a `Co-Authored-By` trailer naming the AI
+model and version that made the change, with its email if it has one:
+`Co-Authored-By: {AI model and version} <{email if existing}>` — for
+example `Co-Authored-By: DeepSeek Flash <noreply@deepseek.com>`.
 
 This is a personal single-maintainer overlay — commit straight to
 `master` and push directly, no PRs.
