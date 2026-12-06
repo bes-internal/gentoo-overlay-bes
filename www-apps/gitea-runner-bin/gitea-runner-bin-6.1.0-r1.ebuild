@@ -37,7 +37,7 @@ src_install() {
 
 	case ${ARCH} in
 		amd64) arch_suffix="linux-amd64" ;;
-		arm)   arch_suffix="linux-arm-5" ;;
+		arm)   arch_suffix="linux-arm-7" ;;
 		arm64) arch_suffix="linux-arm64" ;;
 		loong) arch_suffix="linux-loong64" ;;
 		riscv) arch_suffix="linux-riscv64" ;;
