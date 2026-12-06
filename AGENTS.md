@@ -274,10 +274,10 @@ A prune-only commit (retention trim with no new version) uses
 `<category>/<package>: prune old versions`.
 
 Each commit message ends with a `Co-Authored-By` trailer naming the AI
-model and version that made the change, with `<email>` if it has one
-(omit `<...>` if there is no email):
-`Co-Authored-By: {AI model and version} <{email}>` — for
-example `Co-Authored-By: DeepSeek Flash <noreply@deepseek.com>`.
+model (and version) that made the change and a required email address
+for its vendor/provider (so GitHub recognizes it as a co-author; use a
+`noreply@<vendor-domain>` address if the model has no dedicated email):
+`Co-Authored-By: <Model Name> <email>`.
 
 This is a personal single-maintainer overlay — commit straight to
 `master` and push directly, no PRs.

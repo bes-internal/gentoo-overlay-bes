@@ -1,4 +1,5 @@
 .*
+!.gitattributes
 
 # publish the maintenance skill, keep everything else under .agents/
 # (local settings, permissions, etc.) untracked
