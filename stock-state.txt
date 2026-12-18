@@ -10,6 +10,7 @@
 dev-perl/Mail-SPF 653dfc9523f130e5
 mail-mta/exim 2dd8ab73696c611f
 sys-apps/busybox 26855b9cdb167bb0
+www-apps/gitea 4649f5125d0f10a9
 dev-util/diffr -
 sys-cluster/csync2 -
 www-apps/gitea-runner-bin -
