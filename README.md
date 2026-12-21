@@ -37,7 +37,7 @@ What each package changes or adds relative to the main `::gentoo` tree.
   - newer upstream release than `::gentoo` (1.1.1)
   - `jail.conf` includes `paths-common.conf` instead of `paths-debian.conf`: no forced `systemd` backend for sshd/postfix (`auto`) and no Debian log paths or `banaction`; the admin sets those in `jail.local`
 - sys-cluster/csync2 (not in `::gentoo`)
-  - patch: abort on gnutls EAGAIN during large syncs
+  - patch: retry gnutls I/O on `GNUTLS_E_AGAIN` and use 16 KiB network chunks (LINBIT/csync2#45, #46; PR #47, #48)
   - security patch: stack-use-after-scope in the pre-auth reply (LINBIT/csync2#49)
   - security patch: `get_tmpname()` buffer overflow (LINBIT/csync2#50)
 - dev-util/diffr (not in `::gentoo`)
