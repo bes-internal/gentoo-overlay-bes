@@ -127,6 +127,13 @@ and include the deletion in the same commit as the bump. Different
 `-rN` of one upstream version count as separate ebuilds. Any package
 already over the limit can be trimmed the same way during a routine pass.
 
+Security exception: do not keep ebuilds for versions known to be
+security-vulnerable (a published GLSA, or an upstream security release
+fixing a CVE that covers the version), even when the retention rule would
+allow keeping them. Remove them in the prune commit and mention the
+advisory/CVE in the commit message; for a GLSA-covered version name the
+GLSA explicitly.
+
 ### Ebuild revision suffix (-rN)
 
 Gentoo version syntax is `<upstream-version>[-rN]`. The `-rN` suffix is
@@ -291,7 +298,8 @@ This is a personal single-maintainer overlay — commit straight to
   "Keeping README's 'Atoms' descriptions accurate" above).
 - Only remove older ebuild versions as the retention rule above
   prescribes (beyond the two latest in the newest major line and the one
-  latest in each older major line); never more.
+  latest in each older major line), or because the version is
+  security-vulnerable per the Retention security exception; never more.
 - Don't change `KEYWORDS` on the new ebuild beyond what the old one had
   unless the bump is deliberately also a stabilization — that's a
   separate decision, not a routine version bump.
