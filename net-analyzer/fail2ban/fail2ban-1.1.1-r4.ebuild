@@ -3,7 +3,7 @@
 
 EAPI=8
 
-PYTHON_COMPAT=( python3_{13..14} )
+PYTHON_COMPAT=( python3_{13..15} )
 
 inherit bash-completion-r1 edo python-single-r1 systemd
 
@@ -56,6 +56,7 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-0.11.2-adjust-apache-logs-paths.patch
 	"${FILESDIR}"/${PN}-1.0.2-umask-tests.patch
 	"${FILESDIR}"/${PN}-1.1.0-systemd-order.patch
+	"${FILESDIR}"/${PN}-1.1.1-openssh-9.8.patch
 	"${FILESDIR}"/${PN}-1.1.1-openrc-use-supervise-daemon.patch
 )
 

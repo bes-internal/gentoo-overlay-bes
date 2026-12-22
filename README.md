@@ -34,8 +34,10 @@ What each package changes or adds relative to the main `::gentoo` tree.
   - patch (4.100.3, only with `experimental_spf`): fixes DNS "no data" answers (name exists, no record of the requested type) not being handled correctly in the DNS resolver and the embedded Perl interface used for SPF checks; backported from the upstream fix in the Exim git tree, not yet in a release
   - keeps the `!dane? ( ssl? ( gnutls ) )` constraint (bug 925108) that stock's 4.100.x ebuilds dropped
 - net-analyzer/fail2ban
-  - newer upstream release than `::gentoo` (1.1.1)
+  - stable keywords (amd64, arm, arm64, ppc, ppc64, x86) where stock's 1.1.1 is `~arch`-only
   - `jail.conf` includes `paths-common.conf` instead of `paths-debian.conf`: no forced `systemd` backend for sshd/postfix (`auto`) and no Debian log paths or `banaction`; the admin sets those in `jail.local`
+  - patch: OpenRC `supervise-daemon` as the default supervisor (upstream supports it only when `supervisor` is set)
+  - installs the optional `fail2ban.socket` systemd unit
 - sys-cluster/csync2 (not in `::gentoo`)
   - patch: retry gnutls I/O on `GNUTLS_E_AGAIN` and use 16 KiB network chunks (LINBIT/csync2#45, #46; PR #47, #48)
   - security patch: stack-use-after-scope in the pre-auth reply (LINBIT/csync2#49)
