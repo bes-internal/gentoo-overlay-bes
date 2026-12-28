@@ -28,10 +28,11 @@ What each package changes or adds relative to the main `::gentoo` tree.
   - newer upstream (CPAN) release than `::gentoo`
   - patch (3.2026.03.31 only): CNAME lookup failure fix; upstream dropped the CNAME check in 3.20261105
 - mail-mta/exim
+  - newer upstream release than `::gentoo` (4.100.4; fixes the SMTP BDAT state-machine crash, GCVE-25-2026-12-93-1 / EXIM-Security-2026-12-93.1)
   - `experimental_spf` USE flag: SPF via Perl Mail::SPF (`EXPERIMENTAL_SPF_PERL`) instead of libspf2
   - `experimental_dmarc` USE flag: native DMARC (`EXPERIMENTAL_DMARC_NATIVE`, with PSL lookups)
   - `exim-9999`: live ebuild from `code.exim.org/exim/exim.git` (default branch, currently `4.next`), no `KEYWORDS`: needs `mail-mta/exim **` in `package.accept_keywords`; no generated docs (man page, spec) and no PDF docs
-  - patch (4.100.3, only with `experimental_spf`): fixes DNS "no data" answers (name exists, no record of the requested type) not being handled correctly in the DNS resolver and the embedded Perl interface used for SPF checks; backported from the upstream fix in the Exim git tree, not yet in a release
+  - patch (4.100.4, only with `experimental_spf`): fixes DNS "no data" answers (name exists, no record of the requested type) not being handled correctly in the DNS resolver and the embedded Perl interface used for SPF checks; backported from the upstream fix in the Exim git tree, not yet in a release
   - keeps the `!dane? ( ssl? ( gnutls ) )` constraint (bug 925108) that stock's 4.100.x ebuilds dropped
 - net-analyzer/fail2ban
   - stable keywords (amd64, arm, arm64, ppc, ppc64, x86) where stock's 1.1.1 is `~arch`-only
